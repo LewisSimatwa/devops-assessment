@@ -49,5 +49,13 @@ app.delete('/api/notes/:id', wrap(async (req, res) => {
   res.status(204).end();
 }));
 
+const path = require('path');
+
+app.use(express.static(path.join(__dirname, 'public')));
+// Any non-API route returns index.html so the React app loads
+app.get('*', (_req, res) =>
+  res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`API listening on ${port}`));
