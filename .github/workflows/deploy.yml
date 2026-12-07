@@ -56,9 +56,11 @@ jobs:
       - name: Deploy to VM
         run: |
           { echo "ARTIFACT_URL='${ARTIFACT_URL}'"; cat deploy/deploy.sh; } > run.sh
-          az vm run-command invoke -g "$RG" -n "$VM" \
+          OUT=$(az vm run-command invoke -g "$RG" -n "$VM" \
             --command-id RunShellScript --scripts @run.sh \
-            --query "value[0].message" -o tsv
+            --query "value[0].message" -o tsv)
+          echo "$OUT"
+          echo "$OUT" | grep -q "DEPLOY_OK"
 
       - name: Smoke test through the public IP
         run: |

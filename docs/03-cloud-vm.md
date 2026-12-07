@@ -1,78 +1,130 @@
-Approach: Successfully built and ran the Docker containers for the application and database. Verified that the web application is accessible and the health check endpoint returns a 200 OK status. Confirmed that the application is running as a non-root user inside the container.
-Challenges: Port conflict with the default PostgreSQL port (5432) on my laptop. Resolved by changing the host port mapping to 5433 in the dockercompose.
-Time Spent: Around 30 minutes to build, run, and verify the application and database containers.
-AI usage: to create the dockerfile and dockercompose file
+Approach: I gave AI the specs of the vm i wanted to create like the vm size, image, the nsg rules to set and what the cloud-init should install.
+Challenges faced: Had quota limits in eastus to provision a vm so I had to go with indiasouthcentral
+AI usage: Generate the cloud-init script and the az commands.
+Time spent: 30 minutes
 
-# Successful build and run of the Docker containers
+# create the VM
 
-PS C:\Users\Sophy\Desktop\devops-assessment\cloud> docker compose up -d --build
-[+] Building 2.6s (18/18) FINISHED  
- => [internal] load local bake definitions 0.0s
-=> => reading from stdin 635B 0.0s
-=> [internal] load build definition from Dockerfile 0.0s
-=> => transferring dockerfile: 627B 0.0s
-=> [internal] load metadata for docker.io/library/node:20-alpine 1.2s
-=> [internal] load .dockerignore 0.0s
-=> => transferring context: 103B 0.0s
-=> [frontend-build 1/6] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632 0.1s
-=> => resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f6093 0.0s
-=> [internal] load build context 0.0s
-=> => transferring context: 978B 0.0s
-=> CACHED [stage-1 2/6] WORKDIR /app 0.0s
-=> CACHED [stage-1 3/6] COPY backend/package*.json ./ 0.0s
-=> CACHED [stage-1 4/6] RUN npm ci --omit=dev 0.0s
-=> CACHED [stage-1 5/6] COPY backend/ ./ 0.0s
-=> CACHED [frontend-build 2/6] WORKDIR /build 0.0s
-=> CACHED [frontend-build 3/6] COPY frontend/package*.json ./ 0.0s
-=> CACHED [frontend-build 4/6] RUN npm ci 0.0s
-=> CACHED [frontend-build 5/6] COPY frontend/ ./ 0.0s
-=> CACHED [frontend-build 6/6] RUN npm run build 0.0s
-=> CACHED [stage-1 6/6] COPY --from=frontend-build /build/dist ./public 0.0s
-=> exporting to image 0.2s
-=> => exporting layers 0.0s
-=> => exporting manifest sha256:d124f4bdd0484b7a8fcd2534f2b2470559a9d2d2ebca1454ee077987c8b3b1d1 0.0s
-=> => exporting config sha256:c8df202eaa39c013571c60462e41e079b1182ffebe77d1f63e5f7860e235dfef 0.0s
-=> => exporting attestation manifest sha256:2bf6e21375124997a8983cde211ab75509f298f9880db739613fe06cd276126d 0.1s
-=> => exporting manifest list sha256:a6cba43b6c830814cc848ab37b48e13c143b28910beff6b65f87fa3ca34948f4 0.0s
-=> => naming to docker.io/library/devops-assessment-app:latest 0.0s
-=> => unpacking to docker.io/library/devops-assessment-app:latest 0.0s
-=> resolving provenance for metadata file 0.0s
-[+] up 5/5
-✔ Image devops-assessment-app Built 3.4s
-✔ Volume devops-assessment_pgdata Created 0.0s
-✔ Network devops-assessment_default Created 0.1s
-✔ Container devops-assessment-db-1 Healthy 6.1s
-✔ Container devops-assessment-app-1 Started 6.2s
-PS C:\Users\Sophy\Desktop\devops-assessment\cloud> docker compose ps
-NAME IMAGE COMMAND SERVICE CREATED STATUS PORTS
-devops-assessment-app-1 devops-assessment-app "docker-entrypoint.s…" app 16 seconds ago Up 9 seconds (healthy) 0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
-devops-assessment-db-1 postgres:16-alpine "docker-entrypoint.s…" db 16 seconds ago Up 15 seconds (healthy) 127.0.0.1:5433->5432/tcp
+az vm create -g $RG -n vm-web `
+  --image Ubuntu2404 --size Standard_D2as_v4 `
+  --admin-username azureuser `
+  --authentication-type ssh --ssh-key-values "$HOME\.ssh\azure_devops.pub" `  
+--custom-data cloud\cloud-init.yaml
+Evidence:
+PS> az resource list -g $RG -o table  
+Name ResourceGroup Location Type Status
 
-# Accessible web application and health check endpoint
+---
 
-PS C:\Users\LewisKiplangat\OneDrive - Reddot Distribution\Documents\devops-assessment> curl.exe http://localhost:3000/api/notes
-[{"id":2,"body":"test note 2","created_at":"2026-12-07T14:13:43.199Z"},{"id":1,"body":"test note 1","created_at":"2026-12-07T14:13:38.503Z"}]
-PS C:\Users\Sophy\Desktop\devops-assessment\cloud> curl http://localhost:3000/health
-StatusCode : 200
-StatusDescription : OK
-Content : {"status":"ok"}
-RawContent : HTTP/1.1 200 OK
+pip-web devops-assessment indiasouthcentral Microsoft.Network/publicIPAddresses Succeeded
+nsg-web devops-assessment indiasouthcentral Microsoft.Network/networkSecurityGroups Succeeded
+vm-webVNET devops-assessment indiasouthcentral Microsoft.Network/virtualNetworks Succeeded
+vm-webVMNic devops-assessment indiasouthcentral Microsoft.Network/networkInterfaces Succeeded
+vm-web devops-assessment indiasouthcentral Microsoft.Compute/virtualMachines Succeeded
+vm-web_OsDisk_1_91abef7163c6450dbb3ec89f42f5315a DEVOPS-ASSESSMENT indiasouthcentral Microsoft.Compute/disks Succeeded
+PS> az vm show -g $RG -n vm-web --query "{size:hardwareProfile.vmSize, location:location, os:storageProfile.imageReference.offer, disablePasswordAuthentication:osProfile.linuxConfiguration.disablePasswordAuthentication}" -o json
+{
+"disablePasswordAuthentication": true,
+"location": "indiasouthcentral",
+"os": "ubuntu-24_04-lts",
+"size": "Standard_D2as_v4"
+}
+PS> az network nsg rule list -g $RG --nsg-name nsg-web -o table  
+Name ResourceGroup Priority SourcePortRanges SourceAddressPrefixes SourceASG Access Protocol Direction DestinationPortRanges DestinationAddressPrefixes DestinationASG
+
+---
+
+allow-ssh-myip devops-assessment 100 _ <my-ip>/32 None Allow Tcp Inbound 22 _ None
+allow-http devops-assessment 110 \* _ None Allow Tcp Inbound 80 _ None
+allow-https devops-assessment 120 \* _ None Allow Tcp Inbound 443 _ None
+PS> az network public-ip show -g $RG -n pip-web --query "{ip:ipAddress, allocation:publicIPAllocationMethod, sku:sku.name}" -o json  
+{
+"allocation": "Static",
+"ip": "172.198.78.249",
+"sku": "Standard"
+}
+
+# On the VM
+
+azureuser@vm-web:~$ cloud-init status --wait
+status: done
+azureuser@vm-web:~$ sudo systemctl status nginx
+● nginx.service - A high performance web server and a reverse proxy server
+Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+Active: active (running) since Sun 2026-12-06 06:08:19 UTC; 24min ago
+Docs: man:nginx(8)
+Main PID: 2086 (nginx)
+Tasks: 3 (limit: 8422)
+Memory: 2.5M (peak: 5.2M)
+CPU: 29ms
+CGroup: /system.slice/nginx.service
+├─2086 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+├─2089 "nginx: worker process"
+└─2090 "nginx: worker process"
+Dec 06 06:08:19 vm-web systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 06 06:08:19 vm-web systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.
+azureuser@vm-web:~$ cat /etc/os-release | head -3
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+azureuser@vm-web:~$ sudo systemctl status nginx --no-pager
+● nginx.service - A high performance web server and a reverse proxy server
+Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+Active: active (running) since Sun 2026-12-06 06:08:19 UTC; 25min ago
+Docs: man:nginx(8)
+Main PID: 2086 (nginx)
+Tasks: 3 (limit: 8422)
+Memory: 2.5M (peak: 5.2M)
+CPU: 29ms
+CGroup: /system.slice/nginx.service
+├─2086 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+├─2089 "nginx: worker process"
+└─2090 "nginx: worker process"
+Dec 06 06:08:19 vm-web systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Dec 06 06:08:19 vm-web systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.
+azureuser@vm-web:~$ sudo ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+To Action From
+
+---
+
+22/tcp (OpenSSH) ALLOW IN Anywhere  
+80/tcp (Nginx HTTP) ALLOW IN Anywhere  
+443/tcp (Nginx HTTPS) ALLOW IN Anywhere  
+22/tcp (OpenSSH (v6)) ALLOW IN Anywhere (v6)  
+80/tcp (Nginx HTTP (v6)) ALLOW IN Anywhere (v6)  
+443/tcp (Nginx HTTPS (v6)) ALLOW IN Anywhere (v6)
+azureuser@vm-web:~$ sudo ss -tlnp
+State Recv-Q Send-Q Local Address:Port Peer Address:Port Process  
+LISTEN 0 4096 0.0.0.0:22 0.0.0.0:_ users:(("sshd",pid=2501,fd=3),("systemd",pid=1,fd=94))  
+LISTEN 0 511 0.0.0.0:80 0.0.0.0:_ users:(("nginx",pid=2090,fd=5),("nginx",pid=2089,fd=5),("nginx",pid=2086,fd=5))  
+LISTEN 0 4096 127.0.0.54:53 0.0.0.0:_ users:(("systemd-resolve",pid=520,fd=17))  
+LISTEN 0 4096 127.0.0.53%lo:53 0.0.0.0:_ users:(("systemd-resolve",pid=520,fd=15))  
+LISTEN 0 4096 [::]:22 [::]:_ users:(("sshd",pid=2501,fd=4),("systemd",pid=1,fd=119))  
+LISTEN 0 511 [::]:80 [::]:_ users:(("nginx",pid=2090,fd=6),("nginx",pid=2089,fd=6),("nginx",pid=2086,fd=6))  
+azureuser@vm-web:~$ curl -I localhost
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 06 Dec 2026 06:33:45 GMT
+Content-Type: text/html
+Content-Length: 347
+Last-Modified: Sun, 06 Dec 2026 06:07:57 GMT
 Connection: keep-alive
-Keep-Alive: timeout=5
-Content-Length: 15
-Content-Type: application/json; charset=utf-8
-Date: Mon, 07 Dec 2026 13:53:39 GMT
-ETag: W/"f-VaSQ4oDUiZblZNAEkkN+s...
-Forms : {}
-Headers : {[Connection, keep-alive], [Keep-Alive, timeout=5], [Content-Length, 15], [Content-Type, application/json;
-charset=utf-8]...}
-Images : {}
-InputFields : {}
-Links : {}
-ParsedHtml : mshtml.HTMLDocumentClass
-RawContentLength : 15
+ETag: "6b14fbbd-15b"
+Accept-Ranges: bytes
 
-# Running as non-root user inside the container
+# prove that firewall works
 
-PS C:\Users\Sophy\Desktop\devops-assessment\cloud> docker compose exec app whoami
-node
+PS> curl.exe -I http://$IP
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 06 Dec 2026 06:34:28 GMT
+Content-Type: text/html
+Content-Length: 347
+Last-Modified: Sun, 06 Dec 2026 06:07:57 GMT
+Connection: keep-alive
+ETag: "6b14fbbd-15b"
+Accept-Ranges: bytes

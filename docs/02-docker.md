@@ -50,7 +50,7 @@ devops-assessment-db-1 postgres:16-alpine "docker-entrypoint.s…" db 16 seconds
 
 # Accessible web application and health check endpoint
 
-PS C:\Users\LewisKiplangat\OneDrive - Reddot Distribution\Documents\devops-assessment> curl.exe http://localhost:3000/api/notes
+PS C:\Users\Sophy\Desktop\devops-assessment\cloud> curl.exe http://localhost:3000/api/notes
 [{"id":2,"body":"test note 2","created_at":"2026-12-07T14:13:43.199Z"},{"id":1,"body":"test note 1","created_at":"2026-12-07T14:13:38.503Z"}]
 PS C:\Users\Sophy\Desktop\devops-assessment\cloud> curl http://localhost:3000/health
 StatusCode : 200

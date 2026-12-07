@@ -1,5 +1,5 @@
-#!/bin/bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 mkdir -p /opt/notes/releases
 cd /opt/notes/releases
 curl -fsSL -o release.tar.gz "$ARTIFACT_URL"
@@ -9,3 +9,4 @@ docker load -i current/image.tar
 cd current
 docker compose --env-file /opt/notes/.env -f docker-compose.prod.yml up -d --remove-orphans
 docker image prune -f
+echo DEPLOY_OK
