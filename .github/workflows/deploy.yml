@@ -1,0 +1,66 @@
+name: build-and-deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job request an OIDC token
+  contents: read
+
+env:
+  RG: devops-assessment
+  VM: vm-web
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t notes-app:latest .
+
+      - name: Package release
+        run: |
+          mkdir release
+          docker save notes-app:latest -o release/image.tar
+          cp deploy/docker-compose.prod.yml db/init.sql release/
+          tar -czf notes-app-${GITHUB_SHA}.tar.gz -C release .
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload artifact to Blob Storage
+        run: |
+          az storage blob upload --account-name "${{ secrets.STORAGE_ACCOUNT }}" \
+            -c artifacts -n "releases/notes-app-${GITHUB_SHA}.tar.gz" \
+            -f "notes-app-${GITHUB_SHA}.tar.gz" --auth-mode login
+
+      - name: Create short-lived read-only SAS
+        run: |
+          EXP=$(date -u -d '+15 minutes' '+%Y-%m-%dT%H:%MZ')
+          SAS=$(az storage blob generate-sas --account-name "${{ secrets.STORAGE_ACCOUNT }}" \
+            -c artifacts -n "releases/notes-app-${GITHUB_SHA}.tar.gz" \
+            --permissions r --expiry "$EXP" --https-only --as-user --auth-mode login -o tsv)
+          echo "::add-mask::$SAS"
+          URL="https://${{ secrets.STORAGE_ACCOUNT }}.blob.core.windows.net/artifacts/releases/notes-app-${GITHUB_SHA}.tar.gz?${SAS}"
+          echo "::add-mask::$URL"
+          echo "ARTIFACT_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Deploy to VM
+        run: |
+          { echo "ARTIFACT_URL='${ARTIFACT_URL}'"; cat deploy/deploy.sh; } > run.sh
+          az vm run-command invoke -g "$RG" -n "$VM" \
+            --command-id RunShellScript --scripts @run.sh \
+            --query "value[0].message" -o tsv
+
+      - name: Smoke test through the public IP
+        run: |
+          curl -fsS --retry 10 --retry-delay 6 --retry-connrefused \
+            "http://${{ secrets.VM_IP }}/health"

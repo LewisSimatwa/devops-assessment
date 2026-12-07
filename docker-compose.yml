@@ -20,7 +20,7 @@ services:
     build: .
     env_file: .env
     environment:
-      DB_HOST: db            # the service name is the hostname on the compose network
+      DB_HOST: db            
       DB_PORT: 5432
     ports:
       - "3000:3000"

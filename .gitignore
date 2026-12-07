@@ -5,3 +5,22 @@ dist/
 .terraform/
 *.tfstate*
 *.pem
+# Secrets and env files
+*.env
+*.key
+# Test/evidence artifacts you don't want committed
+downloaded.txt
+tamper.txt
+test.txt
+# Terraform (if used)
+*.tfstate
+*.tfstate.*
+# Dependencies and build output
+__pycache__/
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.tfvars
+tfplan
+cred.json

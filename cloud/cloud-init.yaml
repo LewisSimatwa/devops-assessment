@@ -1,0 +1,32 @@
+#cloud-config
+package_update: true
+packages:
+  - nginx
+  - ufw
+
+write_files:
+  - path: /var/www/html/index.html
+    permissions: "0644"
+    content: |
+      <!doctype html>
+      <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>DevOps Assessment</title>
+        <style>
+          body { font-family: sans-serif; max-width: 640px; margin: 4rem auto; }
+          h1 { color: #5b2d82; }
+        </style>
+      </head>
+      <body>
+        <h1>Hello from Azure</h1>
+        <p>Provisioned with cloud-init on Ubuntu, served by Nginx.</p>
+      </body>
+      </html>
+
+runcmd:
+  - ufw allow OpenSSH
+  - ufw allow 'Nginx HTTP'
+  - ufw allow 'Nginx HTTPS'
+  - ufw --force enable
+  - systemctl enable --now nginx
