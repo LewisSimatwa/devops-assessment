@@ -1,0 +1,35 @@
+groups:
+  - name: availability
+    rules:
+      - alert: AppDown
+        expr: probe_success{job="blackbox-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Notes app health check is failing"
+          description: "GET /health through Nginx has failed for over 1 minute."
+
+      - alert: AppSlow
+        expr: probe_duration_seconds{job="blackbox-app"} > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Health check is slow"
+
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Monitoring target {{ $labels.job }} is down"
+
+      - alert: ProbeDataMissing
+        expr: absent(probe_success{job="blackbox-app"})
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No probe results at all, so AppDown cannot fire"

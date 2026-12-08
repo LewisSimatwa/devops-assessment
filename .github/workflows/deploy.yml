@@ -20,13 +20,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build image
-        run: docker build -t notes-app:latest .
+        run: docker build -t notes-app:latest ./app
 
       - name: Package release
         run: |
           mkdir release
           docker save notes-app:latest -o release/image.tar
-          cp deploy/docker-compose.prod.yml db/init.sql release/
+          cp deploy/docker-compose.prod.yml app/db/init.sql release/
           tar -czf notes-app-${GITHUB_SHA}.tar.gz -C release .
 
       - name: Azure login (OIDC)
