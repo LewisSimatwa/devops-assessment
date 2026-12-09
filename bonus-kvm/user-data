@@ -1,0 +1,10 @@
+#cloud-config
+hostname: kvm-guest1
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - <paste kvm_guest.pub here>
+ssh_pwauth: false

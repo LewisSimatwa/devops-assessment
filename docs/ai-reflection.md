@@ -7,6 +7,7 @@
 - **Task 5 (IaC):** Drafted the Terraform boilerplate. I changed the VM size, image, prefix, address space and key path.
 - **Task 6 (CI/CD):** Drafted the compose file, deploy script, Nginx config and workflow. I ran everything and changed the deploy script from Bash to POSIX `sh`.
 - **Task 7 (SRE):** Drafted the monitoring config files and helped debug Grafana. I chose the scope, built the dashboard, set the SLO and thresholds, and ran the drill.
+- **Bonus task:** AI drafted most of the commands for me.
 
 **2. Which tools did you use? Include any spec-driven development or agent workflow framework, for example Superpowers, GSD, Spec Kit, OpenSpec or BMAD, and describe how the workflow actually ran for you. If you did not use one, tell us how you structured the work instead.**
 

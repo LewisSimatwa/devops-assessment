@@ -1,10 +1,12 @@
-**Approach:** I kept Task 7 focused on availability: can a user reach a working app right now? A blackbox probe hits `/health` through Nginx every 15s, so it tests the same path users take (Nginx, app, Postgres). Prometheus evaluates four alert rules: `AppDown`, `AppSlow`, and two that catch the monitoring itself breaking. Alertmanager shows them in its UI, and a Grafana dashboard I built by hand shows app status, probe latency and a 30-day availability SLO (99% of probes succeed). Everything binds to `127.0.0.1` and I reach it over an SSH tunnel, because Docker bypasses `ufw`. I proved the alerts work by stopping the app container and timing `AppDown` from Pending to Firing to Resolved.
+**Approach:** I kept Task 7 focused on availability: can a user reach a working app right now? A blackbox probe hits `/health` through Nginx every 15s, so it tests the same path users take (Nginx, app, Postgres). Prometheus evaluates four alert rules: `AppDown`, `AppSlow`, and two that catch the monitoring itself breaking. Alertmanager shows them in its UI, and a Grafana dashboard I built by hand shows app status, probe latency and a 30-day availability SLO (99% of probes succeed). Everything binds to `127.0.0.1` and I reach it over an SSH tunnel, because Docker bypasses `ufw`. I proved the alerts work by stopping the app container and timing `AppDown` from Pending to Firing to Resolved. 
 
 **Challenges:** A dead probe produces no data instead of a 0, so `AppDown` alone would stay silent. I added rules for missing data and down targets. Prometheus retention was 7 days but my SLO panel looks back 30, so I raised retention to match.
 
 **AI usage:** It made me the config files and helped me debug the Grafana setup. I chose the scope, ran everything on my own on the VM, built the dashboard, picked the SLO and thresholds, and ran the drill.
 
 **Time spent:** 2hrs 47mins
+
+**Dashboard as code:** The dashboard "Notes app availability" is exported as JSON and stored in the repo at `monitoring/grafana/dashboards/availability.json`. It has three panels: App up (probe_success), Health probe latency (probe_duration_seconds) and Availability SLO (30-day average of probe_success). I built it by hand in the Grafana UI and exported it afterwards (Share, then Export, then Export as JSON). The dashboard can then be recreated again using that json.
 
 # `docker compose ps`: all four containers up, ports bound to 127.0.0.1
 
