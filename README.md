@@ -19,7 +19,7 @@ Terraform · GitHub Actions · Prometheus/Grafana · KVM
 | 7 | Monitoring, alerting, incident response | `monitoring/` | [docs/07-sre.md](docs/07-sre.md), [docs/07-incident-response.md](docs/07-incident-response.md) |
 | Bonus | KVM virtual machine | `bonus-kvm/` | [docs/bonus-kvm.md](docs/bonus-kvm.md) |
 
-AI reflection: [docs/ai-reflection.md](docs/ai-reflection.md) · Time log: [docs/time-log.md](docs/time-log.md)
+AI reflection: [docs/ai-reflection.md](docs/ai-reflection.md)
 
 
 ## Repository layout
