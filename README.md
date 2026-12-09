@@ -21,7 +21,6 @@ Terraform · GitHub Actions · Prometheus/Grafana · KVM
 
 AI reflection: [docs/ai-reflection.md](docs/ai-reflection.md) · Time log: [docs/time-log.md](docs/time-log.md)
 
-*(Update the status of each task before you submit. Remove any row you did not finish rather than leaving it implied.)*
 
 ## Repository layout
 
