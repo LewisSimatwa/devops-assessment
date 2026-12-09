@@ -16,7 +16,7 @@ Terraform · GitHub Actions · Prometheus/Grafana · KVM
 | 4 | Blob storage, access control, SAS | commands in docs | [docs/04-storage.md](docs/04-storage.md) |
 | 5 | Infrastructure as code (Terraform) | `infra/terraform/` | [docs/05-iac.md](docs/05-iac.md) |
 | 6 | CI/CD pipeline | `.github/workflows/`, `deploy/` | [docs/06-cicd.md](docs/06-cicd.md) |
-| 7 | Monitoring, alerting, incident response | `monitoring/` | [docs/07-sre.md](docs/07-sre.md), [docs/07-incident-response.md](docs/07-incident-response.md) |
+| 7 | Monitoring, alerting, incident response | `monitoring/` | [docs/07-sre.md](docs/07-sre.md), |
 | Bonus | KVM virtual machine | `bonus-kvm/` | [docs/bonus-kvm.md](docs/bonus-kvm.md) |
 
 AI reflection: [docs/ai-reflection.md](docs/ai-reflection.md)
